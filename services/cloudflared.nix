@@ -7,17 +7,17 @@
 let
   cfg = config.nix-hole.cloudflared;
   upstreams = [
-    # Quad9
+    ## Quad9
     "https://9.9.9.9/dns-query"
     "https://149.112.112.112/dns-query"
 
-    # Quad9 IPv6
-    #"https://[2620:fe::fe]/dns-query"
-    #"https://[2620:fe::9]/dns-query"
+    ## Quad9 IPv6
+    # "https://[2620:fe::fe]/dns-query"
+    # "https://[2620:fe::9]/dns-query"
 
-    # Cloudflare
-    #"https://1.1.1.1/dns-query"
-    #"https://1.0.0.1/dns-query"
+    ## Cloudflare
+    # "https://1.1.1.1/dns-query"
+    # "https://1.0.0.1/dns-query"
   ];
 in
 {

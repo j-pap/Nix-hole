@@ -76,7 +76,7 @@ in
             PIHOLE_GID = "100"; # Nix GID
 
             FTLCONF_dns_upstreams =
-              # Upsteam DNS servers to forward requests to
+              ## Upsteam DNS servers to forward requests to
               ''
                 127.0.0.1#${unbound.port}
               '';
@@ -86,8 +86,8 @@ in
             FTLCONF_dns_interface = host.eth; # Network interface to use
             FTLCONF_dns_listeningMode = "ALL"; # LOCAL | SINGLE | BIND | ALL | NONE - Default is 'LOCAL'
             FTLCONF_dns_revServers =
-              # Conditional forwarding
-              #<enabled>,<ip-address[/prefix-len]>,<server[#port]>[,<domain>]
+              ## Conditional forwarding
+              ## <enabled>,<ip-address[/prefix-len]>,<server[#port]>[,<domain>]
               ''
                 true,${network.cidr},${network.dg},home.arpa
               '';
@@ -107,8 +107,8 @@ in
             FTLCONF_webserver_api_app_sudo = "true"; # Required for Nebula-Sync
 
             FTLCONF_misc_dnsmasq_lines =
-              # Split DNS
-              #address=/domain.tld/local_ip
+              ## Split DNS
+              ## address=/domain.tld/local_ip
               ''
                 address=/${domain}/${webServer.ip}
               '';

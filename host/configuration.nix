@@ -4,8 +4,10 @@
   pkgs,
   modulesPath,
   inputs,
+  github,
   host,
   network,
+  ssh,
   user,
   ...
 }:
@@ -28,7 +30,7 @@
       kernelModules = [ ];
     };
 
-    # Override nixos-hw/rpi4 w/ LTS - '_rpi4' cannot be used with 'sd-image-aarch64.nix'
+    ## Override nixos-hw/rpi4 w/ LTS - '_rpi4' cannot be used with 'sd-image-aarch64.nix'
     kernelPackages = pkgs.linuxPackages;
     kernelModules = [ ];
     extraModulePackages = [ ];
@@ -62,11 +64,17 @@
   environment = {
     shellAliases = {
       ".." = "cd ..";
+      "..." = "cd ../..";
+      "...." = "cd ../../..";
       ".df" = "cd /etc/nixos";
-      "ll" = "eza --long --header --links --group --modified --git --icons";
-      "lla" = "eza --long --all --header --links --group --modified --git --icons";
-      "lt" = "eza --tree";
-      "lta" = "eza --tree --all";
+      ls = "eza";
+      lsa = "eza --all";
+      ll = "eza --long --header --group-directories-first --links --group --modified --git --icons always";
+      lla = "eza --long --all --header --group-directories-first --links --group --modified --git --icons always";
+      lt = "eza --tree";
+      lta = "eza --tree --all";
+      ltl = "eza --tree --long --header --group-directories-first --links --group --modified --git --icons always";
+      ltla = "eza --tree --long --all --header --group-directories-first --links --group --modified --git --icons always";
       "rpi-fwflash" = "BOOTFS=/boot/firmware FIRMWARE_RELEASE_STATUS=stable rpi-eeprom-update -d -a";
     };
 
@@ -85,12 +93,12 @@
         vim
         zellij
 
-        # Hardware
+        ## Hardware
         lshw
         libraspberrypi
         raspberrypi-eeprom
 
-        # Network
+        ## Network
         curl
         dig
         speedtest-cli
@@ -98,7 +106,7 @@
         wget
         whois
 
-        # Nix
+        ## Nix
         nixfmt
         nix-tree
         ;
@@ -119,7 +127,7 @@
       options = [ "noatime" ];
     };
 
-    # Log2Ram
+    ## Log2Ram
     "/var/log" = {
       device = "none";
       fsType = "tmpfs";
@@ -155,7 +163,7 @@
   i18n.defaultLocale = "en_US.UTF-8";
   time = {
     hardwareClockInLocalTime = true;
-    timeZone = "America/Chicago";
+    timeZone = host.timeZone;
   };
 
   ###########################
@@ -221,7 +229,6 @@
   };
 
   nixpkgs = {
-    #config.allowUnfree = true;
     hostPlatform = lib.mkDefault "aarch64-linux";
     overlays = [
       (import ../overlays.nix)
@@ -248,8 +255,8 @@
         pull.ff = "only";
         safe.directory = "/etc/nixos";
         user = {
-          email = "205946337+j-pap@users.noreply.github.com";
-          name = "j-pap";
+          email = github.email;
+          name = github.name;
           signingKey = "/home/${user.name}/.ssh/github_ed25519.pub";
         };
       };
@@ -278,7 +285,7 @@
   ##       SERVICES        ##
   ###########################
   services = {
-    #Log2RAM
+    ## Log2RAM
     journald.settings.Journal = {
       Storage = "volatile";
       SystemMaxUse = "1G";
@@ -287,14 +294,10 @@
     openssh = {
       enable = true;
       openFirewall = false;
-      knownHosts = {
-        "FW13".publicKey =
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGQQSTCKMqWNCTIFsND7Da2EUTjYktXX8xNl7Yf4X4At";
-        "T1".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPiwqkVHyuJgJAdln6Wg7NXip2awN38aXddPydQhTw18";
-      };
+      knownHosts = ssh.knownHosts;
       settings = {
-        #KbdInteractiveAuthentication = false;
-        #PasswordAuthentication = false;
+        # KbdInteractiveAuthentication = false;
+        # PasswordAuthentication = false;
         PermitRootLogin = "no";
         UseDns = true;
       };
@@ -327,9 +330,7 @@
           "input"
           "wheel"
         ];
-        openssh.authorizedKeys.keys = [
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAMoEb31xABf0fovDku5zBfBDI2sKCixc31wndQj5VhT"
-        ];
+        openssh.authorizedKeys.keys = ssh.userKeys;
       };
 
       root.initialHashedPassword = "!"; # Disable root login

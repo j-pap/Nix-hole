@@ -61,13 +61,13 @@ in
           age = 90;
           interval = "weekly";
         };
-        #useDnsmasqConfig = false;
-        #privacyLevel = 0; # 0=full | 1=hide domains | 2=hide domains/clients | 3=anonymous - Default is 0
+        # useDnsmasqConfig = false;
+        # privacyLevel = 0; # 0=full | 1=hide domains | 2=hide domains/clients | 3=anonymous - Default is 0
 
         settings = {
           dns = {
             upstreams = [
-              # Upstream DNS servers to forward requests to
+              ## Upstream DNS servers to forward requests to
               "127.0.0.1#${unbound.port}"
             ];
             ignoreLocalhost = true; # Hide queries made by localhost - Default is false
@@ -76,8 +76,8 @@ in
             interface = host.eth; # Network interface to use
             listeningMode = "ALL"; # LOCAL | SINGLE | BIND | ALL | NONE - Default is 'LOCAL'
             revServers = [
-              # Conditional forwarding
-              #"<enabled>,<ip-address[/prefix-len]>,<server[#port]>[,<domain>]"
+              ## Conditional forwarding
+              ## "<enabled>,<ip-address[/prefix-len]>,<server[#port]>[,<domain>]"
               "true,${network.cidr},${network.dg},home.arpa"
             ];
 
@@ -98,20 +98,18 @@ in
             domain = config.services.pihole-web.hostName;
             port = config.services.pihole-web.ports;
 
-            /*
-              # Need to test if setting the paths is still required
-              paths =
-                let
-                  web-admin = pkgs.runCommand "pihole-web-admin" { } ''
-                    mkdir -p "$out"
-                    ln -sf ${pkgs.pihole-web}/share "$out"/admin
-                  '';
-                in
-                {
-                  webroot = lib.mkForce web-admin;
-                  webhome = lib.mkForce "/admin/";
-                };
-            */
+            ## Need to test if setting the paths is still required
+            # paths =
+            #   let
+            #     web-admin = pkgs.runCommand "pihole-web-admin" { } ''
+            #       mkdir -p "$out"
+            #       ln -sf ${pkgs.pihole-web}/share "$out"/admin
+            #     '';
+            #   in
+            #   {
+            #     webroot = lib.mkForce web-admin;
+            #     webhome = lib.mkForce "/admin/";
+            #   };
 
             api = {
               pwhash = pihole.pwhash; # Hashed web interface/API password
@@ -122,8 +120,8 @@ in
           };
 
           misc.dnsmasq_lines = [
-            # Split DNS
-            #"address=/domain.tld/local_ip"
+            ## Split DNS
+            ## "address=/domain.tld/local_ip"
             "address=/${domain}/${webServer.ip}"
           ];
         };
@@ -134,30 +132,28 @@ in
         package = pkgs.pihole-web;
         hostName = "pihole.${domain}"; # On which domain is the web interface served - Default is 'pi.hole'
         ports = [
-          # Web interface ports - Defaults are '80o,443os,[::]:80o,[::]:443os'
+          ## Web interface ports - Defaults are '80o,443os,[::]:80o,[::]:443os'
           "80o"
           "443os"
-          #"[::]:80o"
-          #"[::]:443os"
+          # "[::]:80o"
+          # "[::]:443os"
         ];
       };
     };
 
     systemd.services = {
-      /*
-        # Nix module now adds macvendor.db automatically? - need to test
-        pihole-ftl-setup.preStart =
-          let
-            stateDir = config.services.pihole-ftl.stateDirectory;
-          in
-          ''
-            if [ ! -f ${stateDir}/macvendor.db ]; then
-              DIR=$(mktemp -d)
-              ${lib.getExe pkgs.curl} -sSL "https://ftl.pi-hole.net/macvendor.db" -o "$DIR"/macvendor.db
-              ${lib.getExe' pkgs.toybox "install"} -m 0664 -o pihole -g pihole "$DIR"/macvendor.db ${stateDir}/macvendor.db
-            fi
-          '';
-      */
+      ## Nix module now adds macvendor.db automatically? - need to test
+      # pihole-ftl-setup.preStart =
+      #   let
+      #     stateDir = config.services.pihole-ftl.stateDirectory;
+      #   in
+      #   ''
+      #     if [ ! -f ${stateDir}/macvendor.db ]; then
+      #       DIR=$(mktemp -d)
+      #       ${lib.getExe pkgs.curl} -sSL "https://ftl.pi-hole.net/macvendor.db" -o "$DIR"/macvendor.db
+      #       ${lib.getExe' pkgs.toybox "install"} -m 0664 -o pihole -g pihole "$DIR"/macvendor.db ${stateDir}/macvendor.db
+      #     fi
+      #   '';
 
       pihole-gravity-update = {
         after = [ "pihole-ftl-setup.service" ];

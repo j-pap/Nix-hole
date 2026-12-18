@@ -22,12 +22,18 @@ in
 
     domain = secrets.domain;
 
+    github = {
+      email = "205946337+j-pap@users.noreply.github.com";
+      name = "j-pap";
+    };
+
     host = {
       name = "pihole1";
       eth = "end0";
       ip = secrets.host.ip;
       sm = secrets.host.subnet;
       dg = secrets.host.gateway;
+      timeZone = "America/Chicago";
     };
 
     network = {
@@ -39,6 +45,17 @@ in
       pwhash = secrets.pihole.pwhash;
       totp = secrets.pihole.totp;
       apphash = secrets.pihole.apphash;
+    };
+
+    ssh = {
+      knownHosts = {
+        "FW13".publicKey =
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGQQSTCKMqWNCTIFsND7Da2EUTjYktXX8xNl7Yf4X4At";
+        "T1".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPiwqkVHyuJgJAdln6Wg7NXip2awN38aXddPydQhTw18";
+      };
+      userKeys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAMoEb31xABf0fovDku5zBfBDI2sKCixc31wndQj5VhT"
+      ];
     };
 
     user = {
